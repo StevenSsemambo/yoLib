@@ -1,0 +1,13 @@
+{
+  "name": "openshelf",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "import": "node scripts/import.js"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.12.1"
+  }
+}
