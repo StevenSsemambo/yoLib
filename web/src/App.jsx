@@ -4,6 +4,9 @@ import { WINGS, SORTS, PALETTE, COUNTRIES, hashCode } from './lib/constants.js';
 import { searchBooks, wingCounts, shelvesOf, getBook, recordRead, sendReport } from './lib/data.js';
 import { analyse, openState } from './lib/access.js';
 import { useDesk } from './lib/desk.js';
+import { useReading } from './lib/reading.js';
+import Reader from './Reader.jsx';
+import Palette from './Palette.jsx';
 
 const Ctx = createContext(null);
 const useApp = () => useContext(Ctx);
@@ -81,6 +84,7 @@ function Lobby({ open }) {
   const [text, setText] = useState('');
   const counts = useAsync(() => wingCounts(), []);
   const pop = useSearch({ sort: 'pop', limit: 12 });
+  const { surprise } = useApp(); const rd = useReading();
   return (
     <>
       <div className="eyebrow">Free books · every subject</div>
@@ -89,6 +93,12 @@ function Lobby({ open }) {
       <label className="drawer"><span>Catalogue</span>
         <input type="search" value={text} placeholder="Title, author or subject" aria-label="Search the catalogue"
           onChange={e => { setText(e.target.value); if (e.target.value) location.replace('#/search' + qs({ q: e.target.value })); }} /></label>
+      <div className="btns"><button className="btn" onClick={surprise}>Surprise me</button><span className="note" style={{ alignSelf: 'center' }}>or press / to find anything</span></div>
+      {rd.continuing.length > 0 && (<>
+        <div className="sect"><h2>Continue reading</h2></div>
+        <div className="cards">{rd.continuing.slice(0, 4).map(b => (
+          <button key={b.id} className="icard" onClick={() => go('/read/' + b.id)}><b>{b.title}</b><small>{b.authors} · {b.pct}% read</small><progress value={b.pct} max="100" aria-label="Progress" /></button>))}</div>
+      </>)}
       <div className="sect"><h2>Choose a wing</h2></div>
       <div className="wings">
         {WINGS.map(w => (
@@ -156,11 +166,18 @@ function SearchPage({ r, open }) {
 function DeskPage({ open }) {
   const { desk, session } = useApp();
   const list = Object.values(desk);
+  const rd = useReading();
+  const marks = Object.entries(rd.marks).flatMap(([bid, l]) => l.map(m => ({ bid, ...m, title: rd.books[bid]?.title || desk[bid]?.title || 'Book' })));
   return (
     <>
       <button className="back" onClick={() => go('/')}>‹ All wings</button>
       <h1>Your reading desk</h1>
       <div className="desk"><div className="lcard"><div className="eyebrow">Reader card</div><div className="serif" style={{ fontSize: 20 }}>{session?.user?.email || 'Guest reader'}</div><div className="mono note">{list.length} on desk</div></div></div>
+      <div className="stats">
+        <div><b>{rd.streak}</b>day streak</div><div><b>{rd.week}</b>minutes this week</div><div><b>{Object.keys(rd.books).length}</b>books started</div>
+      </div>
+      {marks.length > 0 && (<><div className="sect"><h2>Bookmarks</h2></div><div className="cards">{marks.map((m, i) => (
+        <button key={i} className="icard" onClick={() => go('/read/' + m.bid, { ch: m.ch, p: m.p })}><b>{m.title}</b><small>{m.label}…</small></button>))}</div></>)}
       {list.length ? (
         <div className="cards">{list.map(b => <button key={b.id} className="icard" onClick={() => open(b.id)}><b>{b.title}</b><small>{b.authors}</small></button>)}</div>
       ) : <div className="empty">Your desk is empty. Pull a book from any shelf and choose Put on my desk.</div>}
@@ -179,6 +196,7 @@ function BookSheet({ id, r }) {
   const { country, desk, toggle, notify, openSettings } = useApp();
   const st = useAsync(() => getBook(id), [id]);
   const [reporting, setReporting] = useState(false);
+  const rel = useAsync(() => (st.book?.shelf_slug ? searchBooks({ shelf: st.book.shelf_slug, limit: 9 }) : Promise.resolve({ rows: [] })), [id, st.book?.shelf_slug]);
   const close = () => { const o = Object.fromEntries(r.q); delete o.book; go(r.path, o); };
   const b = st.book;
   if (!b) return <Sheet onClose={close} label="Book details">{st.loading ? <p role="status">Opening the book…</p> : <p role="alert">Could not open this book. {st.error}</p>}<div className="btns"><button className="btn" onClick={close}>Close</button></div></Sheet>;
@@ -186,7 +204,7 @@ function BookSheet({ id, r }) {
   const onDesk = !!desk[b.id];
   const read = () => {
     if (!A.readAsset) return;
-    if (A.readAsset.access_type === 'hosted') return notify('Hosted reading arrives in the next step.');
+    if (A.readAsset.access_type === 'hosted') { go('/read/' + b.id); return; }
     window.open(A.readAsset.external_url, '_blank', 'noopener,noreferrer'); recordRead(b.id);
   };
   const share = async () => {
@@ -209,10 +227,13 @@ function BookSheet({ id, r }) {
       {A.regionBlocked && <div className="notice" role="status">This book is only openly available in: {A.countries.map(cname).join(', ')}. Your country is set to {cname(country)}. <button className="btn" onClick={openSettings}>Change country</button></div>}
       <div className="stamps">{A.stamps.map(s => <div key={s.k} className="stamp" style={{ '--c': `var(--${s.state})` }}><b>{s.label}</b>{s.text}</div>)}</div>
       <div className="btns">
-        <button className="btn p" disabled={!A.readAsset} onClick={read}>{A.readAsset?.license_code === 'LINK' ? 'Open original source' : 'Read'}</button>
+        <button className="btn p" disabled={!A.readAsset} onClick={read}>{A.readAsset?.access_type === 'hosted' ? 'Read here' : A.readAsset?.license_code === 'LINK' ? 'Open original source' : 'Read'}</button>
         <button className="btn" onClick={() => notify(toggle(b) ? 'On your desk' : 'Returned to shelf')}>{onDesk ? 'Return to shelf' : 'Put on my desk'}</button>
         <button className="btn" onClick={share}>Share</button>
       </div>
+      {(rel.rows || []).filter(x => x.id !== b.id).length > 0 && (
+        <div><div className="note">More from this shelf</div>
+          <div className="chips">{rel.rows.filter(x => x.id !== b.id).slice(0, 5).map(x => <button key={x.id} className="chip" onClick={() => withParam(r, 'book', x.id)}>{x.title}</button>)}</div></div>)}
       <div className="credit">
         {asset?.attribution || `“${b.title}” by ${b.authors}.`}
         {b.assets?.some(a => a.uploader_declared) && <div>Licence declared by the uploader, not independently verified.</div>}
@@ -265,6 +286,8 @@ export default function App() {
   const [online, setOnline] = useState(navigator.onLine);
   const [toast, setToast] = useState('');
   const [showSettings, setShowSettings] = useState(false);
+  const [showPalette, setShowPalette] = useState(false);
+  const reading = useReading();
   const [prompt, setPrompt] = useState(null);
   const { desk, toggle } = useDesk(session);
   const setCountry = c => { setCountryS(c); try { localStorage.setItem('os:country', c); } catch { /* ignore */ } };
@@ -282,16 +305,40 @@ export default function App() {
     return () => data.subscription.unsubscribe();
   }, []);
   const notify = useCallback(m => { setToast(m); setTimeout(() => setToast(''), 2200); }, []);
+  useEffect(() => {                       // "/" or Ctrl/Cmd+K opens quick find
+    const k = e => {
+      const tag = (e.target.tagName || '').toLowerCase(), typing = ['input', 'textarea', 'select'].includes(tag) || e.target.isContentEditable;
+      if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey)) { e.preventDefault(); setShowPalette(true); }
+    };
+    addEventListener('keydown', k); return () => removeEventListener('keydown', k);
+  }, []);
+  const surprise = useCallback(async () => {
+    try {
+      const t = (await searchBooks({ limit: 1 })).total; if (!t) return notify('No books yet.');
+      const rr = await searchBooks({ limit: 1, offset: Math.floor(Math.random() * t) });
+      if (rr.rows[0]) withParam(parse(), 'book', rr.rows[0].id);
+    } catch { notify('Could not pick a book.'); }
+  }, [notify]);
   const install = async () => { if (!prompt) return; prompt.prompt(); await prompt.userChoice; setPrompt(null); };
   const open = id => withParam(r, 'book', id);
   const wing = r.path.startsWith('/wing/') ? WINGS.find(w => w.slug === r.path.slice(6)) : null;
   const page = r.path === '/desk' ? <DeskPage open={open} /> : r.path === '/search' ? <SearchPage r={r} open={open} /> : wing ? <WingPage wing={wing} r={r} open={open} /> : <Lobby open={open} />;
-  const ctx = { country, setCountry, theme, setTheme, session, desk, toggle, notify, install, canInstall: !!prompt, openSettings: () => setShowSettings(true) };
+  const readId = r.path.startsWith('/read/') ? r.path.slice(6) : null;
+  const ctx = { surprise, country, setCountry, theme, setTheme, session, desk, toggle, notify, install, canInstall: !!prompt, openSettings: () => setShowSettings(true) };
+  const exitReader = () => { if (history.length > 1) history.back(); else go('/'); };
+  if (readId) return <Ctx.Provider value={ctx}><Reader id={readId} key={readId} start={{ has: r.q.has('ch'), ch: Number(r.q.get('ch')) || 0, p: Number(r.q.get('p')) || 0 }} country={country} notify={notify} onExit={exitReader} />{toast && <div className="toast" role="status">{toast}</div>}</Ctx.Provider>;
+  const actions = [
+    { id: 'surprise', label: 'Surprise me', run: () => { setShowPalette(false); surprise(); } },
+    { id: 'desk', label: 'Go to my desk', run: () => { setShowPalette(false); go('/desk'); } },
+    { id: 'theme', label: 'Switch light or dark theme', run: () => { setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); setShowPalette(false); } },
+    { id: 'settings', label: 'Settings and country', run: () => { setShowPalette(false); setShowSettings(true); } },
+  ];
   return (
     <Ctx.Provider value={ctx}>
       <header className="top">
         <button className="brand" onClick={() => go('/')}><i aria-hidden="true"><b style={{ height: 12 }} /><b style={{ height: 20 }} /><b style={{ height: 15 }} /></i>OpenShelf</button>
         <span className="sp" />
+        <button className="tb" onClick={() => setShowPalette(true)} aria-label="Open quick find">Quick find<kbd>/</kbd></button>
         <button className="tb" aria-current={r.path !== '/desk' ? 'page' : undefined} onClick={() => go('/')}>Stacks</button>
         <button className="tb" aria-current={r.path === '/desk' ? 'page' : undefined} onClick={() => go('/desk')}>My desk</button>
         <button className="tb" onClick={() => setShowSettings(true)} aria-label="Settings">Settings</button>
@@ -301,6 +348,7 @@ export default function App() {
       <main>{page}</main>
       {r.q.get('book') && <BookSheet id={r.q.get('book')} r={r} key={r.q.get('book')} />}
       {showSettings && <Settings onClose={() => setShowSettings(false)} />}
+      {showPalette && <Palette onClose={() => setShowPalette(false)} recent={reading.continuing} actions={actions} onBook={id => { setShowPalette(false); withParam(parse(), 'book', id); }} onWing={slug => { setShowPalette(false); go('/wing/' + slug); }} />}
       {toast && <div className="toast" role="status">{toast}</div>}
     </Ctx.Provider>
   );

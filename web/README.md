@@ -7,7 +7,7 @@ One codebase serves the website and the Android app (installed from the browser)
     cd web
     npm install
     npm run dev          # http://localhost:5173 (demo mode)
-    npm test             # 13 tests
+    npm test             # 27 tests
     npm run build        # production build in dist/
 
 ## Go live
@@ -30,10 +30,16 @@ and the app shell works offline. A Play Store listing can wrap this same site la
 - Region-aware public-domain access with a country setting; non-commercial switch (`VITE_COMMERCIAL`).
 - My desk saved on the device and synced to your account when signed in (email link).
 - Report this book; read counts; credit lines; "licence declared by uploader" notice.
+- **In-app reader** for hosted books: paper, sepia and night themes, text size, chapters, saved place, paragraph bookmarks.
+  The demo ships one original CC0 book, "The Open Reader's Guide", so you can try it.
+- **Listen mode**: the reader speaks the text aloud with your device's own voice (speed control, follows along, tap a paragraph to jump).
+- **Reading life**: continue-reading shelf, daily streak (a day counts after one minute), weekly minutes, bookmarks on your desk. All stored on the device.
+- **Quick find**: press `/` or Ctrl/Cmd+K to search books, jump to a wing or run an action; a Voice button appears where the browser supports it.
+- **Surprise me** and "More from this shelf" suggestions on every book card.
 - Offline: app shell cached by the service worker; last results and your desk stay available without a connection.
 
 ## Not yet (next steps)
-- In-app reader and offline copies of books: needs hosted files with signed URLs (V1 books open at their source).
+- In-app reading and offline copies for books from the live catalogue: needs hosted files with signed URLs (catalogue books still open at their source; only the bundled demo guide reads in-app).
 - Translate and AI chat: the stamps show eligibility; the features themselves come in phase 2.
 - Admin screens; a per-country public-domain calculator (today Gutenberg books are US only).
 

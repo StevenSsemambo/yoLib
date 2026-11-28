@@ -1,6 +1,7 @@
 // Built-in sample catalogue for demo mode. Licences are the ones each source is expected to use;
 // years for OpenStax titles are approximate edition years; popularity is made up. Live mode replaces all of it.
 import { slugify, titleKey } from './constants.js';
+import { GUIDE_META, GUIDE_ID } from './content.js';
 const W = { sci: 'science', math: 'mathematics', tech: 'technology', biz: 'business', soc: 'social-sciences', lit: 'literature' };
 const SRC = { OpenStax: 'https://openstax.org', LibreTexts: 'https://libretexts.org', Wikibooks: 'https://en.wikibooks.org', 'Standard Ebooks': 'https://standardebooks.org', 'OAPEN (demo)': 'https://www.oapen.org', 'Publisher (demo)': 'https://openlibrary.org' };
 const DESC = { 'Life Sciences': 'A free open textbook on living systems.', 'Physical Sciences': 'A free open textbook on matter, energy and the universe.', Calculus: 'A free open calculus text with worked examples.', Algebra: 'A free open text building algebra skills step by step.', Statistics: 'A free open introduction to data and probability.', Programming: 'A community-written programming guide.', 'Digital Culture': 'Demo title that shows how a licence changes what you can do.', Economics: 'A free open textbook on how markets work.', Accounting: 'A free open textbook on financial accounting.', Management: 'A free open textbook on leading organisations.', Sociology: 'A free open textbook on how societies work.', Psychology: 'A free open textbook on mind and behaviour.', Government: 'A free open textbook on how government works.', 'Classic Novels': 'A classic novel in a clean, well-formatted edition.', 'Children\u2019s Classics': 'A classic story for young and old readers.' };
@@ -27,6 +28,9 @@ export const DEMO = RAW.map((r, i) => {
       attribution: `\u201c${t}\u201d by ${a}, via ${src}, under ${lic.replace('CC-', 'CC ')}. (Demo data)` }],
   };
 });
+DEMO.push({ ...GUIDE_META, assets: [{ id: 'a' + GUIDE_ID, format: 'html', access_type: 'hosted', storage_path: 'demo/guide', external_url: null,
+  license_code: 'CC0', license_url: 'https://creativecommons.org/publicdomain/zero/1.0/', verification_status: 'verified', countries_allowed: null, uploader_declared: false,
+  attribution: '\u201cThe Open Reader\u2019s Guide\u201d by the OpenShelf project, dedicated to the public domain under CC0.' }] });
 const rank = c => (['CC0', 'PD', 'CC-BY', 'CC-BY-SA'].includes(c) ? 0 : c === 'LINK' ? 2 : 1);
 const tc = (a, b) => titleKey(a.title).localeCompare(titleKey(b.title));
 const CMP = {

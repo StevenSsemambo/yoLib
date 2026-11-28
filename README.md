@@ -1,4 +1,4 @@
-# OpenShelf, step 4: the installable web app (plus everything before it)
+# OpenShelf, step 5: reader, listen mode and reading life (plus everything before it)
 
 Step 1 gave us the database and the licence gate. Step 2 adds the importers that fill the catalogue
 and the redesigned interface (`prototype/index.html`: six wings, shelves, sort by title, author,

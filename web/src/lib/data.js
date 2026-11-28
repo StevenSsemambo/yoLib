@@ -1,5 +1,6 @@
 import { LIVE, supabase } from './supabase.js';
 import { demoSearch, demoShelves, demoCounts, DEMO } from './demo.js';
+import { GUIDE_ID, GUIDE_CHAPTERS } from './content.js';
 
 // Network first; if the network fails, fall back to the last good answer saved on this device.
 const IDX = 'os:cidx', MAXC = 40;
@@ -43,8 +44,9 @@ export async function shelvesOf(wing) {
 export async function getBook(id) {
   if (!LIVE) { const b = DEMO.find(x => x.id === id); if (!b) throw new Error('Book not found'); return { book: b }; }
   return cached('book:' + id, async () => {
-    const b = need(await supabase.from('books').select('id,title,description,publication_year,read_count,language,publisher,book_authors(authors(name)),book_assets(id,format,access_type,external_url,license_code,license_url,attribution,countries_allowed,uploader_declared,verification_status)').eq('id', id).single());
-    return { book: { ...b, authors: (b.book_authors || []).map(x => x.authors?.name).filter(Boolean).join('; '), assets: b.book_assets || [] } };
+    const b = need(await supabase.from('books').select('id,title,description,publication_year,read_count,language,publisher,book_authors(authors(name)),book_categories(categories(slug,parent_id)),book_assets(id,format,access_type,external_url,license_code,license_url,attribution,countries_allowed,uploader_declared,verification_status)').eq('id', id).single());
+    const shelf = (b.book_categories || []).map(x => x.categories).find(c => c?.parent_id);
+    return { book: { ...b, shelf_slug: shelf?.slug || null, authors: (b.book_authors || []).map(x => x.authors?.name).filter(Boolean).join('; '), assets: b.book_assets || [] } };
   });
 }
 export async function recordRead(id) { if (LIVE) { try { await supabase.rpc('record_read', { p_book: id }); } catch { /* best effort */ } } }
@@ -52,4 +54,11 @@ export async function sendReport(book_id, reason, details) {
   if (!LIVE) return;
   const { data: { session } } = await supabase.auth.getSession();
   need(await supabase.from('reports').insert({ book_id, reason, details: details || null, reporter_id: session?.user.id ?? null }));
+}
+
+// Text of a book we host. Demo mode has one bundled book. Live hosted files will arrive through a signed-URL
+// function in a later step; until then the reader says so instead of failing silently.
+export async function getContent(book) {
+  if (book.id === GUIDE_ID) return { chapters: GUIDE_CHAPTERS };
+  throw new Error('In-app reading for hosted files is not enabled yet. Open the book at its source.');
 }
