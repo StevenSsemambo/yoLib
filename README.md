@@ -17,7 +17,7 @@ popularity, year or openness).
 
 ## Set up
 1. `npm install`
-2. Create a Supabase project. In the SQL editor run, in this order: `001_schema.sql`, `002_ingestion.sql`, `003_scale.sql`, `004_shelf_filter.sql`, then `seed.sql`.
+2. Create a Supabase project. In the SQL editor paste and run `supabase/setup.sql` once (it contains migrations 001 to 004 and the seed, in order). Then run `supabase/verify.sql`: every row should say OK. (Or run the migration files one by one in that order.)
 3. Copy `.env.example` to `.env`; set `CONTACT_EMAIL`, `SUPABASE_URL` and `SUPABASE_SERVICE_KEY`.
    The service key is a secret. Never put it in the app or in git.
 4. Make yourself admin (see step 1 notes): `update profiles set is_admin = true where id = '<your user id>';`
