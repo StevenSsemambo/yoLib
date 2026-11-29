@@ -1,11 +1,17 @@
 import React, { useEffect, useState, useCallback, useRef, createContext, useContext } from 'react';
 import { LIVE, supabase, COMMERCIAL } from './lib/supabase.js';
 import { WINGS, SORTS, PALETTE, COUNTRIES, hashCode } from './lib/constants.js';
-import { searchBooks, wingCounts, shelvesOf, getBook, recordRead, sendReport } from './lib/data.js';
+import { searchBooks, wingCounts, shelvesOf, getBook, getContent, recordRead, sendReport } from './lib/data.js';
 import { analyse, openState } from './lib/access.js';
 import { useDesk } from './lib/desk.js';
 import { useReading } from './lib/reading.js';
 import Reader from './Reader.jsx';
+import Study from './Study.jsx';
+import Logo from './Logo.jsx';
+import Splash, { shouldSplash } from './Splash.jsx';
+import { BRAND } from './lib/brand.js';
+import { useStudy } from './lib/study.js';
+import { useOffline, savePack, removePack, clearPacks, storageEstimate, fmtBytes } from './lib/offline.js';
 import Palette from './Palette.jsx';
 
 const Ctx = createContext(null);
@@ -84,7 +90,7 @@ function Lobby({ open }) {
   const [text, setText] = useState('');
   const counts = useAsync(() => wingCounts(), []);
   const pop = useSearch({ sort: 'pop', limit: 12 });
-  const { surprise } = useApp(); const rd = useReading();
+  const { surprise } = useApp(); const rd = useReading(); const st = useStudy();
   return (
     <>
       <div className="eyebrow">Free books · every subject</div>
@@ -93,7 +99,7 @@ function Lobby({ open }) {
       <label className="drawer"><span>Catalogue</span>
         <input type="search" value={text} placeholder="Title, author or subject" aria-label="Search the catalogue"
           onChange={e => { setText(e.target.value); if (e.target.value) location.replace('#/search' + qs({ q: e.target.value })); }} /></label>
-      <div className="btns"><button className="btn" onClick={surprise}>Surprise me</button><span className="note" style={{ alignSelf: 'center' }}>or press / to find anything</span></div>
+      <div className="btns"><button className="btn" onClick={surprise}>Surprise me</button>{st.due > 0 && <button className="btn" onClick={() => go('/study')}>Study: {st.due} due</button>}<span className="note" style={{ alignSelf: 'center' }}>or press / to find anything</span></div>
       {rd.continuing.length > 0 && (<>
         <div className="sect"><h2>Continue reading</h2></div>
         <div className="cards">{rd.continuing.slice(0, 4).map(b => (
@@ -167,6 +173,8 @@ function DeskPage({ open }) {
   const { desk, session } = useApp();
   const list = Object.values(desk);
   const rd = useReading();
+  const off = useOffline();
+  const est = useAsync(() => storageEstimate().then(e => ({ est: e })), [off.total]);
   const marks = Object.entries(rd.marks).flatMap(([bid, l]) => l.map(m => ({ bid, ...m, title: rd.books[bid]?.title || desk[bid]?.title || 'Book' })));
   return (
     <>
@@ -176,6 +184,13 @@ function DeskPage({ open }) {
       <div className="stats">
         <div><b>{rd.streak}</b>day streak</div><div><b>{rd.week}</b>minutes this week</div><div><b>{Object.keys(rd.books).length}</b>books started</div>
       </div>
+      <div className="sect"><h2>Offline reading packs</h2><span className="note">{off.packs.length} saved · {fmtBytes(off.total)}{est.est ? ` of ${fmtBytes(est.est.quota)} available` : ''}</span></div>
+      {off.packs.length ? (<>
+        <div className="cards">{off.packs.map(k => (
+          <div key={k.id} className="icard"><b>{k.title}</b><small>{k.authors} · {fmtBytes(k.bytes)}</small>
+            <div className="btns"><button className="btn p" onClick={() => go('/read/' + k.id)}>Read offline</button><button className="btn" onClick={() => removePack(k.id)} aria-label={`Remove offline copy of ${k.title}`}>Remove</button></div></div>))}</div>
+        <div className="btns"><button className="btn" onClick={() => clearPacks()}>Remove all offline copies</button></div>
+      </>) : <div className="empty">No offline packs yet. Open a book that allows downloads and choose Save offline.</div>}
       {marks.length > 0 && (<><div className="sect"><h2>Bookmarks</h2></div><div className="cards">{marks.map((m, i) => (
         <button key={i} className="icard" onClick={() => go('/read/' + m.bid, { ch: m.ch, p: m.p })}><b>{m.title}</b><small>{m.label}…</small></button>))}</div></>)}
       {list.length ? (
@@ -196,6 +211,7 @@ function BookSheet({ id, r }) {
   const { country, desk, toggle, notify, openSettings } = useApp();
   const st = useAsync(() => getBook(id), [id]);
   const [reporting, setReporting] = useState(false);
+  const off = useOffline();
   const rel = useAsync(() => (st.book?.shelf_slug ? searchBooks({ shelf: st.book.shelf_slug, limit: 9 }) : Promise.resolve({ rows: [] })), [id, st.book?.shelf_slug]);
   const close = () => { const o = Object.fromEntries(r.q); delete o.book; go(r.path, o); };
   const b = st.book;
@@ -229,6 +245,9 @@ function BookSheet({ id, r }) {
       <div className="btns">
         <button className="btn p" disabled={!A.readAsset} onClick={read}>{A.readAsset?.access_type === 'hosted' ? 'Read here' : A.readAsset?.license_code === 'LINK' ? 'Open original source' : 'Read'}</button>
         <button className="btn" onClick={() => notify(toggle(b) ? 'On your desk' : 'Returned to shelf')}>{onDesk ? 'Return to shelf' : 'Put on my desk'}</button>
+        {A.readAsset?.access_type === 'hosted' && (off.ids.has(b.id)
+          ? <button className="btn" onClick={async () => { await removePack(b.id); notify('Offline copy removed'); }}>Remove offline copy</button>
+          : <button className="btn" disabled={!A.can.download} onClick={async () => { try { const { chapters } = await getContent(b, A.readAsset); const k = await savePack(b, chapters, A.readAsset.attribution); notify(`Saved for offline reading (${fmtBytes(k.bytes)})`); } catch (e) { notify(e.message); } }}>Save offline</button>)}
         <button className="btn" onClick={share}>Share</button>
       </div>
       {(rel.rows || []).filter(x => x.id !== b.id).length > 0 && (
@@ -268,10 +287,11 @@ function Settings({ onClose }) {
       <label>Your country <select value={country} onChange={e => setCountry(e.target.value)}>{[...new Set([country, ...COUNTRIES])].map(c => <option key={c} value={c}>{cname(c)}</option>)}</select></label>
       <p className="note">Some books are public domain only in certain countries, so access depends on where you are.</p>
       <label>Theme <select value={theme} onChange={e => setTheme(e.target.value)}><option value="">Match my device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
-      <div className="btns">{canInstall ? <button className="btn p" onClick={install}>Install OpenShelf</button> : <span className="note">To install: use your browser menu, Add to Home screen.</span>}</div>
+      <div className="btns">{canInstall ? <button className="btn p" onClick={install}>Install {BRAND.name}</button> : <span className="note">To install: use your browser menu, Add to Home screen.</span>}</div>
       {LIVE && (session
         ? <div><p>Signed in as {session.user.email}</p><button className="btn" onClick={() => supabase.auth.signOut()}>Sign out</button></div>
         : <form className="stack" onSubmit={sendLink}><label>Sign in to sync your desk <input className="field" type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" /></label><button className="btn" type="submit">Email me a sign-in link</button>{msg && <p className="note" role="status">{msg}</p>}</form>)}
+      <p className="note">{BRAND.name} {BRAND.version} · from {BRAND.company}</p>
       <div className="btns"><button className="btn" onClick={onClose}>Close</button></div>
     </Sheet>
   );
@@ -288,6 +308,8 @@ export default function App() {
   const [showSettings, setShowSettings] = useState(false);
   const [showPalette, setShowPalette] = useState(false);
   const reading = useReading();
+  const study = useStudy();
+  const [splash, setSplash] = useState(shouldSplash);
   const [prompt, setPrompt] = useState(null);
   const { desk, toggle } = useDesk(session);
   const setCountry = c => { setCountryS(c); try { localStorage.setItem('os:country', c); } catch { /* ignore */ } };
@@ -322,24 +344,27 @@ export default function App() {
   const install = async () => { if (!prompt) return; prompt.prompt(); await prompt.userChoice; setPrompt(null); };
   const open = id => withParam(r, 'book', id);
   const wing = r.path.startsWith('/wing/') ? WINGS.find(w => w.slug === r.path.slice(6)) : null;
-  const page = r.path === '/desk' ? <DeskPage open={open} /> : r.path === '/search' ? <SearchPage r={r} open={open} /> : wing ? <WingPage wing={wing} r={r} open={open} /> : <Lobby open={open} />;
+  const page = r.path === '/study' ? <Study onBack={() => go('/')} onJump={(bid, c, pp) => go('/read/' + bid, { ch: c, p: pp })} /> : r.path === '/desk' ? <DeskPage open={open} /> : r.path === '/search' ? <SearchPage r={r} open={open} /> : wing ? <WingPage wing={wing} r={r} open={open} /> : <Lobby open={open} />;
   const readId = r.path.startsWith('/read/') ? r.path.slice(6) : null;
   const ctx = { surprise, country, setCountry, theme, setTheme, session, desk, toggle, notify, install, canInstall: !!prompt, openSettings: () => setShowSettings(true) };
   const exitReader = () => { if (history.length > 1) history.back(); else go('/'); };
   if (readId) return <Ctx.Provider value={ctx}><Reader id={readId} key={readId} start={{ has: r.q.has('ch'), ch: Number(r.q.get('ch')) || 0, p: Number(r.q.get('p')) || 0 }} country={country} notify={notify} onExit={exitReader} />{toast && <div className="toast" role="status">{toast}</div>}</Ctx.Provider>;
   const actions = [
     { id: 'surprise', label: 'Surprise me', run: () => { setShowPalette(false); surprise(); } },
+    { id: 'study', label: 'Study: flashcards and notes', run: () => { setShowPalette(false); go('/study'); } },
     { id: 'desk', label: 'Go to my desk', run: () => { setShowPalette(false); go('/desk'); } },
     { id: 'theme', label: 'Switch light or dark theme', run: () => { setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); setShowPalette(false); } },
     { id: 'settings', label: 'Settings and country', run: () => { setShowPalette(false); setShowSettings(true); } },
   ];
   return (
     <Ctx.Provider value={ctx}>
+      {splash && <Splash onDone={() => setSplash(false)} />}
       <header className="top">
-        <button className="brand" onClick={() => go('/')}><i aria-hidden="true"><b style={{ height: 12 }} /><b style={{ height: 20 }} /><b style={{ height: 15 }} /></i>OpenShelf</button>
+        <button className="brand" onClick={() => go('/')} aria-label={`${BRAND.name} home`}><Logo size={30} title="" />{BRAND.name}</button>
         <span className="sp" />
         <button className="tb" onClick={() => setShowPalette(true)} aria-label="Open quick find">Quick find<kbd>/</kbd></button>
-        <button className="tb" aria-current={r.path !== '/desk' ? 'page' : undefined} onClick={() => go('/')}>Stacks</button>
+        <button className="tb" aria-current={r.path !== '/desk' && r.path !== '/study' ? 'page' : undefined} onClick={() => go('/')}>Stacks</button>
+        <button className="tb" aria-current={r.path === '/study' ? 'page' : undefined} onClick={() => go('/study')}>Study{study.due > 0 && <span className="badge" aria-label={`${study.due} cards due`}>{study.due}</span>}</button>
         <button className="tb" aria-current={r.path === '/desk' ? 'page' : undefined} onClick={() => go('/desk')}>My desk</button>
         <button className="tb" onClick={() => setShowSettings(true)} aria-label="Settings">Settings</button>
       </header>

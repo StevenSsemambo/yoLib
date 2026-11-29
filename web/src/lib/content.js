@@ -1,8 +1,8 @@
-// "The Open Reader's Guide": an original mini-book written for OpenShelf and dedicated to the public domain (CC0).
+// "The Open Reader's Guide": an original mini-book written for YoLib and dedicated to the public domain (CC0).
 // It is the demo's one in-app readable title, and shows what hosted books will feel like.
 export const GUIDE_ID = 'd-guide';
 export const GUIDE_META = {
-  id: GUIDE_ID, title: 'The Open Reader\u2019s Guide', authors: 'The OpenShelf project', wing: 'technology', shelf: 'Digital Culture', shelf_slug: 'technology-digital-culture',
+  id: GUIDE_ID, title: 'The Open Reader\u2019s Guide', authors: 'The YoLib project', wing: 'technology', shelf: 'Digital Culture', shelf_slug: 'technology-digital-culture',
   publication_year: 2026, read_count: 999, license_codes: ['CC0'],
   description: 'A short original guide to free books: what the licences mean, how to read well, and how to help. Readable and listenable right here.',
 };
@@ -12,12 +12,12 @@ export const GUIDE_CHAPTERS = [
     'Free books come from three places. Some are very old, so their copyright has ended. Some were written by people who chose to share them freely. And some are paid for by universities and foundations so that everyone can read the results.',
     'This guide explains how to tell these apart, and how to get the most from a book once you have found one.' ] },
   { title: 'Reading a licence in ten seconds', paragraphs: [
-    'Every book on OpenShelf carries five small stamps: Read, Download, Share, Translate and AI chat. Green means the licence allows it. Amber means it allows it with a limit. Red means it does not.',
+    'Every book on YoLib carries five small stamps: Read, Download, Share, Translate and AI chat. Green means the licence allows it. Amber means it allows it with a limit. Red means it does not.',
     'A Creative Commons licence is a label the author chooses. CC BY means you may use the book freely if you credit the author. SA means share alike: if you build on the book, you share your version under the same terms.',
     'NC means non-commercial, so the book may not be used to make money. ND means no derivatives: you may read and share it, but not change or translate it. When a book has no clear licence, we do not publish it.' ] },
   { title: 'Public domain is local', paragraphs: [
     'When copyright ends, a work enters the public domain. But the ending date depends on the country. A book that is free in one country may still be protected in another.',
-    'That is why OpenShelf asks which country you are in. If a book is only openly available in certain places, the book card tells you where, instead of quietly letting you break a rule.',
+    'That is why YoLib asks which country you are in. If a book is only openly available in certain places, the book card tells you where, instead of quietly letting you break a rule.',
     'This is also why we never assume that a book is free just because a website lets you open it.' ] },
   { title: 'How to read well', paragraphs: [
     'Read the first and last paragraphs of a chapter before you begin. Your mind then knows where the writer is heading, and understanding comes faster.',

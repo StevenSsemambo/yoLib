@@ -1,4 +1,4 @@
-# OpenShelf, step 5: reader, listen mode and reading life (plus everything before it)
+# YoLib (working name was OpenShelf), step 6: splash and brand, offline packs, study tools
 
 Step 1 gave us the database and the licence gate. Step 2 adds the importers that fill the catalogue
 and the redesigned interface (`prototype/index.html`: six wings, shelves, sort by title, author,

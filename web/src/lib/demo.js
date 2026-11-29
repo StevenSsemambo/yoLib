@@ -30,7 +30,7 @@ export const DEMO = RAW.map((r, i) => {
 });
 DEMO.push({ ...GUIDE_META, assets: [{ id: 'a' + GUIDE_ID, format: 'html', access_type: 'hosted', storage_path: 'demo/guide', external_url: null,
   license_code: 'CC0', license_url: 'https://creativecommons.org/publicdomain/zero/1.0/', verification_status: 'verified', countries_allowed: null, uploader_declared: false,
-  attribution: '\u201cThe Open Reader\u2019s Guide\u201d by the OpenShelf project, dedicated to the public domain under CC0.' }] });
+  attribution: '\u201cThe Open Reader\u2019s Guide\u201d by the YoLib project, dedicated to the public domain under CC0.' }] });
 const rank = c => (['CC0', 'PD', 'CC-BY', 'CC-BY-SA'].includes(c) ? 0 : c === 'LINK' ? 2 : 1);
 const tc = (a, b) => titleKey(a.title).localeCompare(titleKey(b.title));
 const CMP = {

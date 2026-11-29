@@ -1,15 +1,28 @@
 {
-  "name": "OpenShelf",
-  "short_name": "OpenShelf",
-  "description": "Free books with the licence rules built in.",
+  "name": "YoLib",
+  "short_name": "YoLib",
+  "description": "Every book. Every reader. Free books with the licence rules built in.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#14181a",
   "theme_color": "#14181a",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

@@ -1,4 +1,4 @@
-# OpenShelf web app (installable PWA)
+# YoLib web app (installable PWA)
 
 React + Vite. Works in **demo mode** with sample books, or **live** against your Supabase catalogue.
 One codebase serves the website and the Android app (installed from the browser).
@@ -7,7 +7,7 @@ One codebase serves the website and the Android app (installed from the browser)
     cd web
     npm install
     npm run dev          # http://localhost:5173 (demo mode)
-    npm test             # 27 tests
+    npm test             # 42 tests
     npm run build        # production build in dist/
 
 ## Go live
@@ -30,6 +30,14 @@ and the app shell works offline. A Play Store listing can wrap this same site la
 - Region-aware public-domain access with a country setting; non-commercial switch (`VITE_COMMERCIAL`).
 - My desk saved on the device and synced to your account when signed in (email link).
 - Report this book; read counts; credit lines; "licence declared by uploader" notice.
+- **Brand and splash**: the YoLib logo (three spines forming a Y, with the mint "open licence" dot), an animated splash with the
+  tagline and "from SayMyTech Developers", shown once per session at the front door (never for shared links). Change the name,
+  tagline or company in one file: `src/lib/brand.js`. Check the name is free as a trademark and domain before launch.
+- **Offline reading packs**: "Save offline" on any hosted book whose licence allows downloads stores its text on the device
+  (IndexedDB). It then reads with no connection, even if the catalogue is unreachable. Manage packs and see storage used on My desk.
+- **Study tools**: tap a paragraph in the reader to highlight it, add a note, or make a flashcard (select a phrase first for a
+  fill-in-the-blank card). The Study page runs spaced review (Again / Good / Easy, Leitner boxes at 0, 1, 3, 7, 14, 30 days) and exports
+  your notes as Markdown. Study data lives on the device for now; it does not sync across devices yet.
 - **In-app reader** for hosted books: paper, sepia and night themes, text size, chapters, saved place, paragraph bookmarks.
   The demo ships one original CC0 book, "The Open Reader's Guide", so you can try it.
 - **Listen mode**: the reader speaks the text aloud with your device's own voice (speed control, follows along, tap a paragraph to jump).

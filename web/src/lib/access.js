@@ -20,7 +20,8 @@ export function analyse(assets, { country, commercial = false } = {}) {
   });
   const readAsset = items.find(i => i.p.read)?.a || null;
   const countries = [...new Set(items.flatMap(i => i.a.countries_allowed || []))];
-  return { stamps, readAsset, regionBlocked: !readAsset && region, countries };
+  const can = Object.fromEntries(ACTS.map(([k]) => [k, items.some(i => i.p[k])]));
+  return { stamps, readAsset, can, regionBlocked: !readAsset && region, countries };
 }
 
 // Dot colour for a spine: green fully open, amber limited, red link-out only.
