@@ -5,7 +5,7 @@ import App from '../src/App.jsx';
 import { toggleHighlight, addNote, addCard, gradeCard, dueCards, exportMarkdown, getStudy } from '../src/lib/study.js';
 
 const NOW = new Date('2026-11-29T10:00:00Z'); const B = { id: 'b1', title: 'Book One' };
-beforeEach(() => { cleanup(); localStorage.clear(); localStorage.setItem('os:country', 'US'); location.hash = ''; });
+beforeEach(() => { cleanup(); localStorage.clear(); localStorage.setItem('os:country', 'US'); localStorage.setItem('os:rdprefs', JSON.stringify({ view: 'scroll' })); location.hash = ''; });
 
 describe('study engine', () => {
   it('toggles highlights and ignores empty notes and cards', () => {

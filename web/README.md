@@ -7,7 +7,7 @@ One codebase serves the website and the Android app (installed from the browser)
     cd web
     npm install
     npm run dev          # http://localhost:5173 (demo mode)
-    npm test             # 42 tests
+    npm test             # 70 tests
     npm run build        # production build in dist/
 
 ## Go live
@@ -38,6 +38,15 @@ and the app shell works offline. A Play Store listing can wrap this same site la
 - **Study tools**: tap a paragraph in the reader to highlight it, add a note, or make a flashcard (select a phrase first for a
   fill-in-the-blank card). The Study page runs spaced review (Again / Good / Easy, Leitner boxes at 0, 1, 3, 7, 14, 30 days) and exports
   your notes as Markdown. Study data lives on the device for now; it does not sync across devices yet.
+- **A real book to read** (the main experience). Books open as a closed hardback with a cover. Open it and you get a two-page
+  spread on wide screens (one page on phones), real pagination (text is typeset to fit each page, so no scrolling), justified
+  text with hyphenation, drop caps, chapters that start on right-hand pages, running headers, page numbers, a bookmark ribbon,
+  and page edges that thicken and thin as you read. Turn pages by dragging the page, tapping its edges, the arrow keys, the
+  page slider or the Contents. The page curls in 3D with a lifting shadow. Optional page-turn sound and haptics, four reading
+  fonts (including a wide-spaced easy-reading one), three themes, adjustable size. "Scroll view" remains for people who prefer it.
+  Tap a paragraph for highlight, note and flashcard. Listen mode follows along and turns pages for you.
+- **EPUB and HTML books**: `src/lib/epub.js` converts an EPUB into chapters for the book view (text only; images and tables are dropped).
+  PDF is not supported in the app yet.
 - **In-app reader** for hosted books: paper, sepia and night themes, text size, chapters, saved place, paragraph bookmarks.
   The demo ships one original CC0 book, "The Open Reader's Guide", so you can try it.
 - **Listen mode**: the reader speaks the text aloud with your device's own voice (speed control, follows along, tap a paragraph to jump).
@@ -47,9 +56,17 @@ and the app shell works offline. A Play Store listing can wrap this same site la
 - Offline: app shell cached by the service worker; last results and your desk stay available without a connection.
 
 ## Not yet (next steps)
-- In-app reading and offline copies for books from the live catalogue: needs hosted files with signed URLs (catalogue books still open at their source; only the bundled demo guide reads in-app).
+- Hosting real books: the reader, EPUB converter and the storage rule (migration 005) are ready, but no books are uploaded yet.
+  An uploader tool (store the file, create its verified asset record) is the next step. Catalogue books still open at their source.
+- PDF books, images and tables inside books, and left-to-right-only typesetting (no right-to-left languages yet).
 - Translate and AI chat: the stamps show eligibility; the features themselves come in phase 2.
 - Admin screens; a per-country public-domain calculator (today Gutenberg books are US only).
+
+## How a real book gets into the reader
+1. A file whose licence allows copying (and whose source you have allowlisted) is stored in the private `books` bucket.
+2. Its `book_assets` row (hosted, verified, with `storage_path` and `format` epub or html) makes it visible.
+3. The app asks Supabase for a 10-minute signed link, downloads the file, converts it to chapters and typesets it into pages.
+   Migration 005 lets only verified files of published books be opened, even if someone guesses a path.
 
 ## Honest limits
 Tested with automated tests in a simulated browser (jsdom) and a production build. I have not been able to run it in a real

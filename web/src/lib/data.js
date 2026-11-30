@@ -44,7 +44,7 @@ export async function shelvesOf(wing) {
 export async function getBook(id) {
   if (!LIVE) { const b = DEMO.find(x => x.id === id); if (!b) throw new Error('Book not found'); return { book: b }; }
   return cached('book:' + id, async () => {
-    const b = need(await supabase.from('books').select('id,title,description,publication_year,read_count,language,publisher,book_authors(authors(name)),book_categories(categories(slug,parent_id)),book_assets(id,format,access_type,external_url,license_code,license_url,attribution,countries_allowed,uploader_declared,verification_status)').eq('id', id).single());
+    const b = need(await supabase.from('books').select('id,title,description,publication_year,read_count,language,publisher,book_authors(authors(name)),book_categories(categories(slug,parent_id)),book_assets(id,format,access_type,storage_path,external_url,license_code,license_url,attribution,countries_allowed,uploader_declared,verification_status)').eq('id', id).single());
     const shelf = (b.book_categories || []).map(x => x.categories).find(c => c?.parent_id);
     return { book: { ...b, shelf_slug: shelf?.slug || null, authors: (b.book_authors || []).map(x => x.authors?.name).filter(Boolean).join('; '), assets: b.book_assets || [] } };
   });
@@ -56,9 +56,17 @@ export async function sendReport(book_id, reason, details) {
   need(await supabase.from('reports').insert({ book_id, reason, details: details || null, reporter_id: session?.user.id ?? null }));
 }
 
-// Text of a book we host. Demo mode has one bundled book. Live hosted files will arrive through a signed-URL
-// function in a later step; until then the reader says so instead of failing silently.
-export async function getContent(book) {
+// Text of a book we host. Demo mode has one bundled book. In live mode the file comes from private storage through a
+// short-lived signed link (see migration 005), and EPUB or HTML is converted to pages. PDF reading is not supported yet.
+export async function getContent(book, asset) {
   if (book.id === GUIDE_ID) return { chapters: GUIDE_CHAPTERS };
-  throw new Error('In-app reading for hosted files is not enabled yet. Open the book at its source.');
+  if (!LIVE || !asset?.storage_path) throw new Error('This book opens at its source, not in the reader.');
+  const { data, error } = await supabase.storage.from('books').createSignedUrl(asset.storage_path, 600);
+  if (error) throw new Error('Could not open this book: ' + error.message);
+  const res = await fetch(data.signedUrl);
+  if (!res.ok) throw new Error('Could not download this book (' + res.status + ').');
+  const { epubToChapters, htmlToChapters } = await import('./epub.js');
+  if (asset.format === 'epub') return { chapters: await epubToChapters(await res.arrayBuffer()) };
+  if (asset.format === 'html') { const c = htmlToChapters(await res.text()); if (!c.length) throw new Error('This file has no readable text.'); return { chapters: c }; }
+  throw new Error('This file type cannot be read in the app yet. Open it at its source.');
 }

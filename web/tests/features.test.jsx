@@ -3,7 +3,7 @@ import { render, screen, within, waitFor, cleanup } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import App from '../src/App.jsx';
 
-beforeEach(() => { cleanup(); localStorage.clear(); localStorage.setItem('os:country', 'US'); location.hash = ''; });
+beforeEach(() => { cleanup(); localStorage.clear(); localStorage.setItem('os:country', 'US'); localStorage.setItem('os:rdprefs', JSON.stringify({ view: 'scroll' })); location.hash = ''; });
 
 describe('in-app reader', () => {
   it('opens the hosted guide from its book card and reads chapters', async () => {

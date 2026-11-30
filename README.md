@@ -1,4 +1,4 @@
-# YoLib (working name was OpenShelf), step 6: splash and brand, offline packs, study tools
+# YoLib (working name was OpenShelf), step 7: the page-turning book reader
 
 Step 1 gave us the database and the licence gate. Step 2 adds the importers that fill the catalogue
 and the redesigned interface (`prototype/index.html`: six wings, shelves, sort by title, author,
@@ -7,6 +7,7 @@ popularity, year or openness).
 ## Contents
 - `supabase/migrations/001_schema.sql`, `002_ingestion.sql`, `seed.sql`: database and licence gate
 - `supabase/migrations/004_shelf_filter.sql`: lets the app filter a wing by shelf
+- `supabase/migrations/005_hosted_read.sql`: lets the app open verified hosted files through signed links
 - `web/`: the PWA (see `web/README.md`)
 - `src/lib/licenseGate.js`: licence rules (mirrors the database)
 - `supabase/migrations/003_scale.sql`: indexes, trust levels, `search_books()` and `catalog_counts()` functions
@@ -17,7 +18,7 @@ popularity, year or openness).
 
 ## Set up
 1. `npm install`
-2. Create a Supabase project. In the SQL editor paste and run `supabase/setup.sql` once (it contains migrations 001 to 004 and the seed, in order). Then run `supabase/verify.sql`: every row should say OK. (Or run the migration files one by one in that order.)
+2. Create a Supabase project. In the SQL editor paste and run `supabase/setup.sql` once (it contains migrations 001 to 005 and the seed, in order). Then run `supabase/verify.sql`: every row should say OK. (Or run the migration files one by one in that order.)
 3. Copy `.env.example` to `.env`; set `CONTACT_EMAIL`, `SUPABASE_URL` and `SUPABASE_SERVICE_KEY`.
    The service key is a secret. Never put it in the app or in git.
 4. Make yourself admin (see step 1 notes): `update profiles set is_admin = true where id = '<your user id>';`

@@ -5,7 +5,7 @@ import App from '../src/App.jsx';
 import { savePack, getPack, listPacks, removePack, clearPacks, fmtBytes } from '../src/lib/offline.js';
 
 const book = { id: 'offline-only', title: 'Pack Only Book', authors: 'Nobody', assets: [{ id: 'a', verification_status: 'verified', access_type: 'hosted', license_code: 'CC0', format: 'html', storage_path: 'x', license_url: 'u', countries_allowed: null }] };
-beforeEach(async () => { cleanup(); localStorage.clear(); localStorage.setItem('os:country', 'US'); location.hash = ''; await clearPacks(); });
+beforeEach(async () => { cleanup(); localStorage.clear(); localStorage.setItem('os:country', 'US'); localStorage.setItem('os:rdprefs', JSON.stringify({ view: 'scroll' })); location.hash = ''; await clearPacks(); });
 
 describe('offline pack store', () => {
   it('saves, lists without the heavy text, reads back and removes', async () => {

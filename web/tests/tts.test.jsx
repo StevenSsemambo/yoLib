@@ -8,7 +8,7 @@ describe('listen mode (text to speech)', () => {
     window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
     window.speechSynthesis = { speak: u => spoken.push(u), cancel: vi.fn() };
     vi.resetModules();
-    localStorage.clear(); localStorage.setItem('os:country', 'US'); location.hash = '#/read/d-guide';
+    localStorage.clear(); localStorage.setItem('os:country', 'US'); localStorage.setItem('os:rdprefs', JSON.stringify({ view: 'scroll' })); location.hash = '#/read/d-guide';
     const { default: App } = await import('../src/App.jsx');
     const u = userEvent.setup(); render(<App />);
     await u.click(await screen.findByRole('button', { name: 'Listen' }));

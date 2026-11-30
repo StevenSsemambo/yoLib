@@ -7,4 +7,5 @@ union all select 'categories (expect 15)', count(*)::text, case when count(*) = 
 union all select 'search function present', count(*)::text, case when count(*) = 1 then 'OK' else 'PROBLEM' end from pg_proc where proname = 'search_books'
 union all select 'row security on every table', count(*)::text, case when count(*) = 0 then 'OK' else 'PROBLEM' end
   from pg_tables where schemaname = 'public' and not rowsecurity
+union all select 'file-access rules on storage (expect 2)', count(*)::text, case when count(*) = 2 then 'OK' else 'PROBLEM' end from pg_policies where schemaname = 'storage' and tablename = 'objects'
 union all select 'private storage bucket "books"', count(*)::text, case when count(*) = 1 then 'OK' else 'PROBLEM' end from storage.buckets where id = 'books' and not public;
