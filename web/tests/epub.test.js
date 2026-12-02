@@ -19,11 +19,24 @@ describe('html to chapters', () => {
   });
   it('returns nothing for a page with no text', () => { expect(htmlToChapters('<h1>x</h1><img src="a.png">')).toEqual([]); });
 });
+describe('front and back matter', () => {
+  const sec = (type, body) => `<html xmlns:epub="http://www.idpf.org/2007/ops"><body epub:type="x"><section epub:type="${type}"><h2>Heading</h2>${body}</section></body></html>`;
+  it('skips title pages, imprints, colophons, endnotes and contents; keeps chapters and prefaces', () => {
+    const p = `<p>${long}</p>`;
+    for (const t of ['titlepage', 'imprint', 'colophon', 'uncopyright', 'endnotes', 'toc']) expect(htmlToChapters(sec(t, p))).toEqual([]);
+    for (const t of ['chapter', 'preface', 'bodymatter chapter', 'frontmatter preface']) expect(htmlToChapters(sec(t, p))).toHaveLength(1);
+  });
+  it('drops footnote markers and keeps verse lines apart', () => {
+    const [c] = htmlToChapters(sec('chapter', '<p>He left<a epub:type="noteref" href="#n1">1</a> early.</p><p>Line one<br/>line two</p>'));
+    expect(c.paragraphs).toEqual(['He left early.', 'Line one line two']);
+  });
+});
 describe('epub to chapters', () => {
   it('reads chapters in spine order and skips the cover and tiny pages', async () => {
     const buf = await makeEpub({ 'cover.xhtml': page('Cover', ['Title']), 'c2.xhtml': page('Second', [long]), 'c1.xhtml': page('First', [long, long]) }, [0, 2, 1]);
     const chapters = await epubToChapters(buf);
     expect(chapters.map(c => c.title)).toEqual(['First', 'Second']); expect(chapters[0].paragraphs).toHaveLength(2);
+    expect(chapters.every(c => c.plain)).toBe(true);                       // EPUB chapters keep their own headings
   });
   it('fails clearly for files that are not valid EPUBs', async () => {
     const z = new JSZip(); z.file('hello.txt', 'hi');

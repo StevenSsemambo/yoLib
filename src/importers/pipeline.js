@@ -10,7 +10,7 @@ const MAX_DESC = 800; // keeps the database small at scale
 
 export function credit(rec, code) {
   const by = rec.authors?.length ? ` by ${rec.authors.join(', ')}` : '';
-  const where = code === 'PD' ? ` (public domain in: ${rec.countries_allowed.join(', ')})` : ` (${rec.license_url})`;
+  const where = code === 'PD' ? (rec.countries_allowed.includes('*') ? ' (public domain: the author died over 100 years ago)' : ` (public domain in: ${rec.countries_allowed.join(', ')})`) : ` (${rec.license_url})`;
   return `\u201c${rec.title}\u201d${by}, via ${rec.source_name}, under ${licName(code)}${where}.`;
 }
 

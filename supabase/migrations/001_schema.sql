@@ -204,7 +204,7 @@ begin
     return jsonb_build_object('read',false,'download',false,'share',false,'translate',false,'ai',false,'reason','not_verified');
   end if;
   select * into l from licenses where code = a.license_code;
-  region_ok := a.countries_allowed is null or (p_country is not null and upper(p_country) = any(a.countries_allowed));
+  region_ok := a.countries_allowed is null or '*' = any(a.countries_allowed) or (p_country is not null and upper(p_country) = any(a.countries_allowed));
   blocked := (l.noncommercial and p_commercial) or not region_ok;
   return jsonb_build_object(
     'read', l.allow_read and not blocked,

@@ -2,8 +2,15 @@
 // Text only: images, tables and fancy layout are dropped, which keeps pages fast and readable on any phone.
 const clean = s => String(s).replace(/\s+/g, ' ').trim();
 
+const SKIP = /\b(titlepage|halftitlepage|imprint|colophon|copyright-page|uncopyright|toc|landmarks|cover|endnotes|backmatter|frontmatter|loi|lot)\b/;
+const KEEP = /\b(foreword|preface|introduction|prologue|epilogue|chapter|part|bodymatter|volume|book|act|scene)\b/;
+
 export function htmlToChapters(html) {
   const doc = new DOMParser().parseFromString(html, 'text/html');
+  const types = [...doc.querySelectorAll('[epub\\:type]')].slice(0, 12).map(e => e.getAttribute('epub:type')).join(' ');
+  if (SKIP.test(types) && !KEEP.test(types)) return [];                   // title page, imprint, colophon, endnotes, contents...
+  doc.querySelectorAll('a[epub\\:type~="noteref"]').forEach(a => a.remove());   // footnote numbers
+  doc.querySelectorAll('br').forEach(br => br.replaceWith(' '));
   const title = clean(doc.querySelector('h1,h2,h3')?.textContent || doc.title || '');
   const blocks = [...doc.querySelectorAll('p,blockquote,li')].filter(e => !e.querySelector('p,blockquote,li'));
   const paragraphs = blocks.map(e => clean(e.textContent)).filter(Boolean);
@@ -24,7 +31,7 @@ export async function epubToChapters(buffer) {
   for (const href of order) {
     if (!/\.(x?html?)$/i.test(href.split('#')[0])) continue;
     const [c] = htmlToChapters(await read(dir + href.split('#')[0]));
-    if (c && c.paragraphs.join(' ').length >= 80) chapters.push(c);   // skips covers, blank pages and one-line title pages
+    if (c && c.paragraphs.join(' ').length >= 80) chapters.push({ ...c, plain: true });   // skips covers, blank pages and one-line title pages
   }
   if (!chapters.length) throw new Error('This EPUB has no readable text.');
   return chapters;

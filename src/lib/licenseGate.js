@@ -26,7 +26,7 @@ export function permissions(asset, { country = null, commercial = false } = {}) 
   if (!asset || asset.verification_status !== 'verified') return none;
   const l = LICENSES[asset.license_code];
   if (!l) return { ...none, reason: 'unknown_license' };
-  const regionOk = !asset.countries_allowed || (!!country && asset.countries_allowed.includes(country.toUpperCase()));
+  const regionOk = !asset.countries_allowed || asset.countries_allowed.includes('*') || (!!country && asset.countries_allowed.includes(country.toUpperCase()));   // '*' = everywhere
   const blocked = (l.nc && commercial) || !regionOk;
   const hosted = asset.access_type === 'hosted';
   return {

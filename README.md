@@ -1,4 +1,4 @@
-# YoLib (working name was OpenShelf), step 7: the page-turning book reader
+# YoLib (working name was OpenShelf), step 8: real books open inside the app
 
 Step 1 gave us the database and the licence gate. Step 2 adds the importers that fill the catalogue
 and the redesigned interface (`prototype/index.html`: six wings, shelves, sort by title, author,

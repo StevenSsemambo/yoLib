@@ -48,6 +48,12 @@ describe('page html', () => {
     expect(html).toMatch(/class="dc hl"/); expect(html).toMatch(/class="cont now nt"/); expect(esc('"')).toBe('&quot;');
   });
 });
+describe('chapter headings', () => {
+  it('prints Chapter N for our own books but not for EPUB chapters that bring their own heading', () => {
+    expect(blocksToHtml([{ t: 'h', ch: 0, n: 3, title: 'Reading' }])).toContain('Chapter 3');
+    expect(blocksToHtml([{ t: 'h', ch: 0, n: 3, title: 'Chapter III', plain: true }])).not.toContain('<span>');
+  });
+});
 describe('book geometry', () => {
   const pages = Array.from({ length: 5 }, (_, i) => ({ blocks: [], ch: 0, startP: i, endP: i }));
   it('puts cover, endpaper, title and credits before the text in a spread', () => {

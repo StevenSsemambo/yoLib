@@ -4,7 +4,7 @@ export const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').r
 
 // A block is a chapter heading {t:'h'} or a paragraph {t:'p'}. A paragraph that continues from the previous page has cont:true.
 export const chapterBlocks = (chapter, ch) => [
-  { t: 'h', ch, n: ch + 1, title: chapter.title },
+  { t: 'h', ch, n: ch + 1, title: chapter.title, plain: !!chapter.plain },
   ...chapter.paragraphs.map((text, p) => ({ t: 'p', ch, p, text, first: p === 0 })),
 ];
 
@@ -49,7 +49,7 @@ export async function paginate(chapters, fits, { recto = false, tick } = {}) {
 
 export function blocksToHtml(blocks, { hl, now, sel, notes } = {}) {
   return blocks.map(b => {
-    if (b.t === 'h') return `<h2 class="chap"><span>Chapter ${b.n}</span>${esc(b.title)}</h2><div class="orn" aria-hidden="true">\u2766</div>`;
+    if (b.t === 'h') return `<h2 class="chap">${b.plain ? '' : `<span>Chapter ${b.n}</span>`}${esc(b.title)}</h2><div class="orn" aria-hidden="true">\u2766</div>`;   // EPUB chapters carry their own heading
     const k = `${b.ch}:${b.p}`;
     const c = [b.first && !b.cont ? 'dc' : '', b.cont ? 'cont' : '', hl?.has(k) ? 'hl' : '', now === k ? 'now' : '', sel === k ? 'sel' : '', notes?.has(k) ? 'nt' : ''].filter(Boolean).join(' ');
     return `<p data-ch="${b.ch}" data-p="${b.p}"${c ? ` class="${c}"` : ''}>${esc(b.text)}</p>`;

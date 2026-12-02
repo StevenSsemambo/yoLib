@@ -1,0 +1,341 @@
+{
+ "note": "Curated list of public-domain English originals. Each book lists where to download its EPUB, tried in order. Add a book by adding an entry. Only add works whose text is public domain and whose source allows downloading.",
+ "books": [
+  {
+   "id": "pride-and-prejudice",
+   "title": "Pride and Prejudice",
+   "author": "Jane Austen",
+   "deathYear": 1817,
+   "year": 1813,
+   "wing": "literature",
+   "shelf": "Classic Novels",
+   "sources": [
+    {
+     "name": "Standard Ebooks",
+     "url": "https://standardebooks.org/ebooks/jane-austen/pride-and-prejudice/downloads/jane-austen_pride-and-prejudice.epub",
+     "page": "https://standardebooks.org/ebooks/jane-austen/pride-and-prejudice"
+    },
+    {
+     "name": "Project Gutenberg",
+     "url": "https://www.gutenberg.org/ebooks/1342.epub.noimages",
+     "page": "https://www.gutenberg.org/ebooks/1342"
+    }
+   ]
+  },
+  {
+   "id": "emma",
+   "title": "Emma",
+   "author": "Jane Austen",
+   "deathYear": 1817,
+   "year": 1815,
+   "wing": "literature",
+   "shelf": "Classic Novels",
+   "sources": [
+    {
+     "name": "Standard Ebooks",
+     "url": "https://standardebooks.org/ebooks/jane-austen/emma/downloads/jane-austen_emma.epub",
+     "page": "https://standardebooks.org/ebooks/jane-austen/emma"
+    },
+    {
+     "name": "Project Gutenberg",
+     "url": "https://www.gutenberg.org/ebooks/158.epub.noimages",
+     "page": "https://www.gutenberg.org/ebooks/158"
+    }
+   ]
+  },
+  {
+   "id": "persuasion",
+   "title": "Persuasion",
+   "author": "Jane Austen",
+   "deathYear": 1817,
+   "year": 1817,
+   "wing": "literature",
+   "shelf": "Classic Novels",
+   "sources": [
+    {
+     "name": "Standard Ebooks",
+     "url": "https://standardebooks.org/ebooks/jane-austen/persuasion/downloads/jane-austen_persuasion.epub",
+     "page": "https://standardebooks.org/ebooks/jane-austen/persuasion"
+    },
+    {
+     "name": "Project Gutenberg",
+     "url": "https://www.gutenberg.org/ebooks/105.epub.noimages",
+     "page": "https://www.gutenberg.org/ebooks/105"
+    }
+   ]
+  },
+  {
+   "id": "frankenstein",
+   "title": "Frankenstein",
+   "author": "Mary Shelley",
+   "deathYear": 1851,
+   "year": 1818,
+   "wing": "literature",
+   "shelf": "Classic Novels",
+   "sources": [
+    {
+     "name": "Standard Ebooks",
+     "url": "https://standardebooks.org/ebooks/mary-shelley/frankenstein/downloads/mary-shelley_frankenstein.epub",
+     "page": "https://standardebooks.org/ebooks/mary-shelley/frankenstein"
+    },
+    {
+     "name": "Project Gutenberg",
+     "url": "https://www.gutenberg.org/ebooks/84.epub.noimages",
+     "page": "https://www.gutenberg.org/ebooks/84"
+    }
+   ]
+  },
+  {
+   "id": "dracula",
+   "title": "Dracula",
+   "author": "Bram Stoker",
+   "deathYear": 1912,
+   "year": 1897,
+   "wing": "literature",
+   "shelf": "Classic Novels",
+   "sources": [
+    {
+     "name": "Standard Ebooks",
+     "url": "https://standardebooks.org/ebooks/bram-stoker/dracula/downloads/bram-stoker_dracula.epub",
+     "page": "https://standardebooks.org/ebooks/bram-stoker/dracula"
+    },
+    {
+     "name": "Project Gutenberg",
+     "url": "https://www.gutenberg.org/ebooks/345.epub.noimages",
+     "page": "https://www.gutenberg.org/ebooks/345"
+    }
+   ]
+  },
+  {
+   "id": "moby-dick",
+   "title": "Moby-Dick",
+   "author": "Herman Melville",
+   "deathYear": 1891,
+   "year": 1851,
+   "wing": "literature",
+   "shelf": "Classic Novels",
+   "sources": [
+    {
+     "name": "Standard Ebooks",
+     "url": "https://standardebooks.org/ebooks/herman-melville/moby-dick/downloads/herman-melville_moby-dick.epub",
+     "page": "https://standardebooks.org/ebooks/herman-melville/moby-dick"
+    },
+    {
+     "name": "Project Gutenberg",
+     "url": "https://www.gutenberg.org/ebooks/2701.epub.noimages",
+     "page": "https://www.gutenberg.org/ebooks/2701"
+    }
+   ]
+  },
+  {
+   "id": "alices-adventures-in-wonderland",
+   "title": "Alice’s Adventures in Wonderland",
+   "author": "Lewis Carroll",
+   "deathYear": 1898,
+   "year": 1865,
+   "wing": "literature",
+   "shelf": "Children’s Classics",
+   "sources": [
+    {
+     "name": "Standard Ebooks",
+     "url": "https://standardebooks.org/ebooks/lewis-carroll/alices-adventures-in-wonderland/downloads/lewis-carroll_alices-adventures-in-wonderland.epub",
+     "page": "https://standardebooks.org/ebooks/lewis-carroll/alices-adventures-in-wonderland"
+    },
+    {
+     "name": "Project Gutenberg",
+     "url": "https://www.gutenberg.org/ebooks/11.epub.noimages",
+     "page": "https://www.gutenberg.org/ebooks/11"
+    }
+   ]
+  },
+  {
+   "id": "a-tale-of-two-cities",
+   "title": "A Tale of Two Cities",
+   "author": "Charles Dickens",
+   "deathYear": 1870,
+   "year": 1859,
+   "wing": "literature",
+   "shelf": "Classic Novels",
+   "sources": [
+    {
+     "name": "Standard Ebooks",
+     "url": "https://standardebooks.org/ebooks/charles-dickens/a-tale-of-two-cities/downloads/charles-dickens_a-tale-of-two-cities.epub",
+     "page": "https://standardebooks.org/ebooks/charles-dickens/a-tale-of-two-cities"
+    },
+    {
+     "name": "Project Gutenberg",
+     "url": "https://www.gutenberg.org/ebooks/98.epub.noimages",
+     "page": "https://www.gutenberg.org/ebooks/98"
+    }
+   ]
+  },
+  {
+   "id": "great-expectations",
+   "title": "Great Expectations",
+   "author": "Charles Dickens",
+   "deathYear": 1870,
+   "year": 1861,
+   "wing": "literature",
+   "shelf": "Classic Novels",
+   "sources": [
+    {
+     "name": "Standard Ebooks",
+     "url": "https://standardebooks.org/ebooks/charles-dickens/great-expectations/downloads/charles-dickens_great-expectations.epub",
+     "page": "https://standardebooks.org/ebooks/charles-dickens/great-expectations"
+    },
+    {
+     "name": "Project Gutenberg",
+     "url": "https://www.gutenberg.org/ebooks/1400.epub.noimages",
+     "page": "https://www.gutenberg.org/ebooks/1400"
+    }
+   ]
+  },
+  {
+   "id": "jane-eyre",
+   "title": "Jane Eyre",
+   "author": "Charlotte Brontë",
+   "deathYear": 1855,
+   "year": 1847,
+   "wing": "literature",
+   "shelf": "Classic Novels",
+   "sources": [
+    {
+     "name": "Standard Ebooks",
+     "url": "https://standardebooks.org/ebooks/charlotte-bronte/jane-eyre/downloads/charlotte-bronte_jane-eyre.epub",
+     "page": "https://standardebooks.org/ebooks/charlotte-bronte/jane-eyre"
+    },
+    {
+     "name": "Project Gutenberg",
+     "url": "https://www.gutenberg.org/ebooks/1260.epub.noimages",
+     "page": "https://www.gutenberg.org/ebooks/1260"
+    }
+   ]
+  },
+  {
+   "id": "wuthering-heights",
+   "title": "Wuthering Heights",
+   "author": "Emily Brontë",
+   "deathYear": 1848,
+   "year": 1847,
+   "wing": "literature",
+   "shelf": "Classic Novels",
+   "sources": [
+    {
+     "name": "Standard Ebooks",
+     "url": "https://standardebooks.org/ebooks/emily-bronte/wuthering-heights/downloads/emily-bronte_wuthering-heights.epub",
+     "page": "https://standardebooks.org/ebooks/emily-bronte/wuthering-heights"
+    },
+    {
+     "name": "Project Gutenberg",
+     "url": "https://www.gutenberg.org/ebooks/768.epub.noimages",
+     "page": "https://www.gutenberg.org/ebooks/768"
+    }
+   ]
+  },
+  {
+   "id": "little-women",
+   "title": "Little Women",
+   "author": "Louisa May Alcott",
+   "deathYear": 1888,
+   "year": 1868,
+   "wing": "literature",
+   "shelf": "Classic Novels",
+   "sources": [
+    {
+     "name": "Standard Ebooks",
+     "url": "https://standardebooks.org/ebooks/louisa-may-alcott/little-women/downloads/louisa-may-alcott_little-women.epub",
+     "page": "https://standardebooks.org/ebooks/louisa-may-alcott/little-women"
+    },
+    {
+     "name": "Project Gutenberg",
+     "url": "https://www.gutenberg.org/ebooks/514.epub.noimages",
+     "page": "https://www.gutenberg.org/ebooks/514"
+    }
+   ]
+  },
+  {
+   "id": "treasure-island",
+   "title": "Treasure Island",
+   "author": "Robert Louis Stevenson",
+   "deathYear": 1894,
+   "year": 1883,
+   "wing": "literature",
+   "shelf": "Classic Novels",
+   "sources": [
+    {
+     "name": "Standard Ebooks",
+     "url": "https://standardebooks.org/ebooks/robert-louis-stevenson/treasure-island/downloads/robert-louis-stevenson_treasure-island.epub",
+     "page": "https://standardebooks.org/ebooks/robert-louis-stevenson/treasure-island"
+    },
+    {
+     "name": "Project Gutenberg",
+     "url": "https://www.gutenberg.org/ebooks/120.epub.noimages",
+     "page": "https://www.gutenberg.org/ebooks/120"
+    }
+   ]
+  },
+  {
+   "id": "the-adventures-of-tom-sawyer",
+   "title": "The Adventures of Tom Sawyer",
+   "author": "Mark Twain",
+   "deathYear": 1910,
+   "year": 1876,
+   "wing": "literature",
+   "shelf": "Classic Novels",
+   "sources": [
+    {
+     "name": "Standard Ebooks",
+     "url": "https://standardebooks.org/ebooks/mark-twain/the-adventures-of-tom-sawyer/downloads/mark-twain_the-adventures-of-tom-sawyer.epub",
+     "page": "https://standardebooks.org/ebooks/mark-twain/the-adventures-of-tom-sawyer"
+    },
+    {
+     "name": "Project Gutenberg",
+     "url": "https://www.gutenberg.org/ebooks/74.epub.noimages",
+     "page": "https://www.gutenberg.org/ebooks/74"
+    }
+   ]
+  },
+  {
+   "id": "the-picture-of-dorian-gray",
+   "title": "The Picture of Dorian Gray",
+   "author": "Oscar Wilde",
+   "deathYear": 1900,
+   "year": 1890,
+   "wing": "literature",
+   "shelf": "Classic Novels",
+   "sources": [
+    {
+     "name": "Standard Ebooks",
+     "url": "https://standardebooks.org/ebooks/oscar-wilde/the-picture-of-dorian-gray/downloads/oscar-wilde_the-picture-of-dorian-gray.epub",
+     "page": "https://standardebooks.org/ebooks/oscar-wilde/the-picture-of-dorian-gray"
+    },
+    {
+     "name": "Project Gutenberg",
+     "url": "https://www.gutenberg.org/ebooks/174.epub.noimages",
+     "page": "https://www.gutenberg.org/ebooks/174"
+    }
+   ]
+  },
+  {
+   "id": "heart-of-darkness",
+   "title": "Heart of Darkness",
+   "author": "Joseph Conrad",
+   "deathYear": 1924,
+   "year": 1899,
+   "wing": "literature",
+   "shelf": "Classic Novels",
+   "sources": [
+    {
+     "name": "Standard Ebooks",
+     "url": "https://standardebooks.org/ebooks/joseph-conrad/heart-of-darkness/downloads/joseph-conrad_heart-of-darkness.epub",
+     "page": "https://standardebooks.org/ebooks/joseph-conrad/heart-of-darkness"
+    },
+    {
+     "name": "Project Gutenberg",
+     "url": "https://www.gutenberg.org/ebooks/219.epub.noimages",
+     "page": "https://www.gutenberg.org/ebooks/219"
+    }
+   ]
+  }
+ ]
+}

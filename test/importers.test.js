@@ -100,7 +100,8 @@ test('Gutenberg CSV: parses quotes/newlines, keeps text only, PD limited to US',
   assert.equal(parseCsv(PG).length, 4);
   const recs = normalizeGutenberg(PG);
   assert.equal(recs.length, 2);
-  assert.deepEqual(recs[0].authors, ['Austen, Jane']); assert.deepEqual(recs[0].countries_allowed, ['US']);
+  assert.deepEqual(recs[0].authors, ['Austen, Jane']); assert.deepEqual(recs[0].countries_allowed, ['*']);   // Austen died 1817
+  assert.deepEqual(recs[1].countries_allowed, ['US']);                                                         // no death year known: stay conservative
   assert.equal(recs[0].assets[0].external_url, 'https://www.gutenberg.org/ebooks/1342');
   assert.equal(recs[1].title, 'A "quoted" title with newline'); assert.equal(recs[1].language, 'en');
   assert.throws(() => normalizeGutenberg('a,b\n1,2'), /header/);
@@ -109,8 +110,8 @@ test('pipeline: Gutenberg public-domain records import with country limits; same
   const db = memoryDb(); const pg = { id: 'pg', name: 'Project Gutenberg', allowlisted: true };
   const rep = await processRecords(normalizeGutenberg(PG), { db, source: pg, write: true });
   assert.equal(rep.imported.length, 2); assert.equal(rep.imported[0].shelf, 'Literature \u203a Classic Novels');
-  assert.deepEqual(db.state.assets[0].countries_allowed, ['US']); assert.equal(db.state.assets[0].license_code, 'PD');
-  assert.match(db.state.assets[0].attribution, /public domain in: US/);
+  assert.deepEqual(db.state.assets[0].countries_allowed, ['*']); assert.equal(db.state.assets[0].license_code, 'PD'); assert.deepEqual(db.state.assets[1].countries_allowed, ['US']);
+  assert.match(db.state.assets[0].attribution, /author died over 100 years ago/); assert.match(db.state.assets[1].attribution, /public domain in: US/);
   const forged = normalizeGutenberg(PG).map(r => ({ ...r, source_name: 'Random Site' }));
   assert.equal((await processRecords(forged, { db: memoryDb(), source: pg, write: true })).refused.length, 2);
 });

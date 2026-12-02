@@ -53,9 +53,9 @@ function Spine({ b, sort, onOpen }) {
   const h = hashCode(b.id), w = 30 + h % 17, ht = 172 + (h >> 3) % 46;
   const tip = sort === 'pop' ? `${b.read_count} reads` : sort === 'newest' || sort === 'oldest' ? (b.publication_year ? `Published ${b.publication_year}` : 'Year not recorded') : b.authors;
   return (
-    <button className="spine" title={`${b.title} · ${tip}`} aria-label={`${b.title} by ${b.authors}`} onClick={() => onOpen(b.id)}
+    <button className="spine" title={`${b.title} · ${tip}`} aria-label={`${b.title} by ${b.authors}${b.hosted ? ', opens in YoLib' : ''}`} onClick={() => onOpen(b.id)}
       style={{ background: PALETTE[h % PALETTE.length], width: w, height: ht, '--c': `var(--${openState(b.license_codes)})` }}>
-      <span style={{ fontSize: w < 38 ? 12 : 14 }}>{b.title}</span><u aria-hidden="true" />
+      <span style={{ fontSize: w < 38 ? 12 : 14 }}>{b.title.replace(/[\u2018\u2019]/g, "'")}</span>{b.hosted && <s className="inapp" aria-hidden="true" />}<u aria-hidden="true" />
     </button>
   );
 }
@@ -70,11 +70,13 @@ function Shelf({ label, code, books, sort, onOpen }) {
 }
 const chunk = (l, n) => { const o = []; for (let i = 0; i < l.length; i += n) o.push(l.slice(i, i + n)); return o; };
 const Legend = () => (
-  <div className="legend"><span><i style={{ background: 'var(--ok)' }} />Fully open</span><span><i style={{ background: 'var(--warn)' }} />Open with limits</span><span><i style={{ background: 'var(--bad)' }} />Restricted or link-out</span></div>
+  <div className="legend"><span><i style={{ background: 'var(--ok)' }} />Fully open</span><span><i style={{ background: 'var(--warn)' }} />Open with limits</span><span><i style={{ background: 'var(--bad)' }} />Restricted or link-out</span><span><s className="inapp lg" aria-hidden="true" />Opens in YoLib</span></div>
 );
 function SortBar({ r, sort }) {
+  const only = r.q.get('hosted') === '1';
   return (
-    <div className="sortbar"><label>Sort by <select value={sort} onChange={e => withParam(r, 'sort', e.target.value)}>{SORTS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label></div>
+    <div className="sortbar"><label>Sort by <select value={sort} onChange={e => withParam(r, 'sort', e.target.value)}>{SORTS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
+      <button className="chip" aria-pressed={only} onClick={() => withParam(r, 'hosted', only ? '' : '1')}>Opens in YoLib</button></div>
   );
 }
 function Status({ s, empty }) {
@@ -90,6 +92,7 @@ function Lobby({ open }) {
   const [text, setText] = useState('');
   const counts = useAsync(() => wingCounts(), []);
   const pop = useSearch({ sort: 'pop', limit: 12 });
+  const ready = useSearch({ hosted: true, sort: 'title', limit: 12 });
   const { surprise } = useApp(); const rd = useReading(); const st = useStudy();
   return (
     <>
@@ -115,6 +118,10 @@ function Lobby({ open }) {
           </button>
         ))}
       </div>
+      {ready.rows.length > 0 && (<>
+        <div className="sect"><h2>Read right here in YoLib</h2><span className="note">{ready.total} book{ready.total === 1 ? '' : 's'}</span></div>
+        <Shelf label="Opens in the book reader" code="READ" books={ready.rows} sort="title" onOpen={open} />
+      </>)}
       <div className="sect"><h2>Popular right now</h2></div>
       <Status s={pop} empty={LIVE ? EMPTY_LIVE : 'No books.'} />
       {pop.rows.length > 0 && <Shelf label="Most read" code="TOP" books={pop.rows} sort="pop" onOpen={open} />}
@@ -125,7 +132,7 @@ function Lobby({ open }) {
 function WingPage({ wing, r, open }) {
   const sort = r.q.get('sort') || 'title', shelf = r.q.get('shelf') || '';
   const sh = useAsync(() => shelvesOf(wing.slug), [wing.slug]);
-  const s = useSearch({ wing: wing.slug, shelf, sort, limit: 48 });
+  const s = useSearch({ wing: wing.slug, shelf, sort, hosted: r.q.get('hosted') === '1', limit: 48 });
   return (
     <>
       <button className="back" onClick={() => go('/')}>‹ All wings</button>
@@ -147,7 +154,7 @@ function SearchPage({ r, open }) {
   const [text, setText] = useState(q);
   const [dq, setDq] = useState(q);
   useEffect(() => { const t = setTimeout(() => setDq(text), 250); return () => clearTimeout(t); }, [text]);
-  const s = useSearch({ q: dq, sort, limit: 24 });
+  const s = useSearch({ q: dq, sort, hosted: r.q.get('hosted') === '1', limit: 24 });
   const wingName = slug => WINGS.find(w => w.slug === slug)?.name || 'Unshelved';
   return (
     <>
@@ -243,13 +250,14 @@ function BookSheet({ id, r }) {
       {A.regionBlocked && <div className="notice" role="status">This book is only openly available in: {A.countries.map(cname).join(', ')}. Your country is set to {cname(country)}. <button className="btn" onClick={openSettings}>Change country</button></div>}
       <div className="stamps">{A.stamps.map(s => <div key={s.k} className="stamp" style={{ '--c': `var(--${s.state})` }}><b>{s.label}</b>{s.text}</div>)}</div>
       <div className="btns">
-        <button className="btn p" disabled={!A.readAsset} onClick={read}>{A.readAsset?.access_type === 'hosted' ? 'Read here' : A.readAsset?.license_code === 'LINK' ? 'Open original source' : 'Read'}</button>
+        <button className="btn p" disabled={!A.readAsset} onClick={read}>{A.readAsset?.access_type === 'hosted' ? 'Read here' : A.readAsset?.license_code === 'LINK' ? 'Open original source' : A.readAsset ? 'Read at source ↗' : 'Read'}</button>
         <button className="btn" onClick={() => notify(toggle(b) ? 'On your desk' : 'Returned to shelf')}>{onDesk ? 'Return to shelf' : 'Put on my desk'}</button>
         {A.readAsset?.access_type === 'hosted' && (off.ids.has(b.id)
           ? <button className="btn" onClick={async () => { await removePack(b.id); notify('Offline copy removed'); }}>Remove offline copy</button>
           : <button className="btn" disabled={!A.can.download} onClick={async () => { try { const { chapters } = await getContent(b, A.readAsset); const k = await savePack(b, chapters, A.readAsset.attribution); notify(`Saved for offline reading (${fmtBytes(k.bytes)})`); } catch (e) { notify(e.message); } }}>Save offline</button>)}
         <button className="btn" onClick={share}>Share</button>
       </div>
+      {A.readAsset && A.readAsset.access_type !== 'hosted' && <p className="note" style={{ margin: '0 0 8px' }}>Not hosted in {BRAND.name} yet, so this opens on {(() => { try { return new URL(A.readAsset.external_url).hostname.replace(/^www\./, ''); } catch { return 'its original website'; } })()}.</p>}
       {(rel.rows || []).filter(x => x.id !== b.id).length > 0 && (
         <div><div className="note">More from this shelf</div>
           <div className="chips">{rel.rows.filter(x => x.id !== b.id).slice(0, 5).map(x => <button key={x.id} className="chip" onClick={() => withParam(r, 'book', x.id)}>{x.title}</button>)}</div></div>)}

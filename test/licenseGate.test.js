@@ -46,3 +46,8 @@ test('importer refuses records the database would refuse', () => {
   assert.equal(canPublish(ok, { allowlisted:false }).ok, false);
   assert.equal(canPublish(ok, src).ok, true);
 });
+
+test("wildcard country '*' opens a public-domain asset everywhere", () => {
+  const a = { ...base, license_code: 'PD', countries_allowed: ['*'] };
+  assert.equal(permissions(a, { country: 'UG' }).read, true); assert.equal(permissions(a, {}).read, true); assert.equal(permissions(a, { country: 'DE' }).reason, null);
+});

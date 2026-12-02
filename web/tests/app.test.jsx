@@ -34,7 +34,7 @@ describe('Reading Room app (demo mode)', () => {
   it('region-gates public-domain books and lets the reader change country', async () => {
     const u = userEvent.setup(); localStorage.setItem('os:country', 'UG'); render(<App />);
     await u.click(screen.getByRole('button', { name: /^Literature/ }));
-    await u.click(await screen.findByRole('button', { name: /Frankenstein/ }));
+    await u.click(await screen.findByRole('button', { name: /Public domain in the US only/ }));
     const dlg = await screen.findByRole('dialog');
     expect(within(dlg).getByText(/only openly available in: United States/)).toBeTruthy();
     expect(within(dlg).getByRole('button', { name: 'Read' }).disabled).toBe(true);

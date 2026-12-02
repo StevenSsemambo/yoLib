@@ -7,7 +7,7 @@ One codebase serves the website and the Android app (installed from the browser)
     cd web
     npm install
     npm run dev          # http://localhost:5173 (demo mode)
-    npm test             # 70 tests
+    npm test             # 80 tests
     npm run build        # production build in dist/
 
 ## Go live
@@ -56,13 +56,29 @@ and the app shell works offline. A Play Store listing can wrap this same site la
 - Offline: app shell cached by the service worker; last results and your desk stay available without a connection.
 
 ## Not yet (next steps)
-- Hosting real books: the reader, EPUB converter and the storage rule (migration 005) are ready, but no books are uploaded yet.
-  An uploader tool (store the file, create its verified asset record) is the next step. Catalogue books still open at their source.
+- With Supabase: the reader, EPUB converter and storage rule (migration 005) are ready, but there is no uploader yet to store a file and
+  create its verified asset record. Until then, hosted books come from the build-time download above.
 - PDF books, images and tables inside books, and left-to-right-only typesetting (no right-to-left languages yet).
 - Translate and AI chat: the stamps show eligibility; the features themselves come in phase 2.
 - Admin screens; a per-country public-domain calculator (today Gutenberg books are US only).
 
-## How a real book gets into the reader
+## Making books open inside YoLib (do this first)
+Catalogue entries that point to other websites open there. To read a book inside YoLib, we have to host its file.
+`scripts/books.manifest.json` lists 16 public-domain classics (Austen, Shelley, Stoker, Melville, Carroll, Dickens, the Brontës,
+Alcott, Stevenson, Twain, Wilde, Conrad). Each has an EPUB download from Standard Ebooks, with Project Gutenberg as the fallback.
+- **On Netlify:** nothing to do. `npm run build` runs `prebuild`, which downloads the EPUBs into `public/books` and writes
+  `books/catalogue.json`. Set `CONTACT_EMAIL` in Netlify's environment variables so the downloader identifies itself.
+- **Locally:** `npm run fetch-books`, then `npm run dev`. Add `--only pride-and-prejudice` for one book, `--force` to download again.
+- **Add a book:** add an entry to the manifest. Only add works whose text is public domain, and give the author's `deathYear`.
+- Downloads are polite (a 2.5 second pause between requests, a size limit, and a check that each file is a real EPUB). If a download
+  fails, the build carries on and that book simply stays a link-out.
+- In the app, books that open inside YoLib show a small open-book mark on the spine, appear on a "Read right here in YoLib"
+  shelf, and can be filtered with the "Opens in YoLib" chip. Link-out books say plainly which website they open on.
+- **Where is it public domain?** If the author died over 100 years ago, the book is open in every country; otherwise only the
+  United States (`../src/lib/pd.js`). This is a cautious rule of thumb, not legal advice. Translations and modern editions carry their own copyright.
+- Not covered yet: textbooks. OpenStax and similar books are PDFs, and the app cannot read PDFs yet. They stay link-outs.
+
+## How a real book gets into the reader (with Supabase)
 1. A file whose licence allows copying (and whose source you have allowlisted) is stored in the private `books` bucket.
 2. Its `book_assets` row (hosted, verified, with `storage_path` and `format` epub or html) makes it visible.
 3. The app asks Supabase for a 10-minute signed link, downloads the file, converts it to chapters and typesets it into pages.
